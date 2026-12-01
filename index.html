@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Our Little Universe ♥</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,300;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff1f4;--card:#fff;--fg:#3b1220;--mut:#8a5a6a;--acc:#d81b5a;--line:#f1c3d1;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0710;--card:#17101d;--fg:#ffe9f0;--mut:#b58fa0;--acc:#ff4d8d;--line:#3a2540;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0710;--card:#17101d;--fg:#ffe9f0;--mut:#b58fa0;--acc:#ff4d8d;--line:#3a2540;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*{box-sizing:border-box;margin:0}
+body{height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font:400 16px/1.5 "Jost",system-ui,-apple-system,"Segoe UI",sans-serif}
+#c{position:fixed;inset:0;opacity:0;transition:opacity 1.2s;touch-action:none;cursor:crosshair}
+#setup{position:fixed;inset:0;display:flex;overflow:auto;padding:20px;z-index:3;background:var(--bg)}
+.card{margin:auto;width:100%;max-width:460px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;display:grid;gap:14px}
+h1{font:italic 500 38px/1.1 "Cormorant Garamond",Georgia,"Times New Roman",serif;color:var(--acc)}
+.sub,.hint{color:var(--mut);font-size:14px}
+select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+details{border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+summary{cursor:pointer;font-weight:500}
+.mset{display:grid;gap:14px;padding-top:14px}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc)}
+.chk{display:flex;align-items:center;gap:8px;font-weight:400}
+.chk input{width:auto}
+#zmL{display:none}
+#pv[style*="block"]~#zmL{display:grid}
+#mTry{font:inherit;color:var(--acc);background:none;border:1px solid var(--acc);border-radius:999px;padding:9px;cursor:pointer}
+label{display:grid;gap:5px;font-size:14px;font-weight:500}
+input,textarea{font:inherit;font-weight:400;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+textarea{resize:vertical}
+#pv{display:none;max-height:200px;max-width:100%;height:auto;cursor:crosshair;border-radius:12px;border:1px solid var(--line)}
+#rm{display:none;font:inherit;font-size:13px;color:var(--acc);background:none;border:0;padding:0;text-align:left;cursor:pointer;text-decoration:underline}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#go{font:inherit;font-weight:500;color:#fff;background:var(--acc);border:0;border-radius:999px;padding:13px;cursor:pointer}
+#cap{position:fixed;left:0;right:0;z-index:2;text-align:center;padding:0 7vw;color:#fff1f4;font:italic 300 clamp(24px,4.2vw,42px)/1.35 "Cormorant Garamond",Georgia,"Times New Roman",serif;white-space:pre-line;text-shadow:0 0 26px #07050a,0 0 10px #07050a,0 0 48px rgba(255,120,160,.22);pointer-events:none;opacity:0}
+#cap.mid{top:50%;transform:translateY(-50%)}
+#cap.fin{font-weight:400;font-size:clamp(34px,7vw,68px);line-height:1.12}
+#cs{display:block;margin-top:.7em;font:normal 300 clamp(16px,2.4vw,22px)/1.4 "Jost",system-ui,sans-serif;letter-spacing:.14em;opacity:0;transition:opacity 1.6s}
+#cap.low{bottom:calc(env(safe-area-inset-bottom,0px) + 8vh)}
+#count{position:fixed;top:0;left:0;right:0;z-index:2;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px 0;color:#ffb3cb;font:300 14px/1.4 "Jost",system-ui,sans-serif;letter-spacing:.06em;font-variant-numeric:tabular-nums;opacity:0;transition:opacity 1.5s;pointer-events:none}
+#hud{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:2;display:flex;gap:8px;opacity:0;pointer-events:none;transition:opacity 1.2s}
+#hud.on{opacity:1;pointer-events:auto}
+#hud button{font:400 13px "Jost",system-ui,sans-serif;color:#ffe9f0;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:7px 13px;cursor:pointer}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="An animated ASCII love portrait"></canvas>
+<main id="setup"><div class="card">
+  <h1>Our Little Universe ♥</h1>
+  <p class="sub">Fill this in, then hand her the screen and tap Begin. Your photo never leaves this device.</p>
+  <label>Her name<input id="her" maxlength="28" placeholder="Her name" autocomplete="off"></label>
+  <label>Your name<input id="you" maxlength="28" placeholder="Your name" autocomplete="off"></label>
+  <label>Together since (optional)<input id="since" type="date"></label>
+  <label>Your letter, one line at a time<textarea id="letter" rows="6">Every day with you feels like my favourite song.
+You turned ordinary days into my best memories.
+I still smile when your name lights up my phone.
+Thank you for being my home, my peace, my person.
+I love you today, and every day after this.</textarea></label>
+  <label>Her photo (optional)<input id="photo" type="file" accept="image/*"></label>
+  <canvas id="pv"></canvas>
+  <label id="zmL">Zoom on her face<input id="zm" type="range" min="1" max="3" step=".1" value="2"></label>
+  <button id="rm" type="button">Remove photo</button>
+  <p class="hint" id="hint">No photo? You’ll get a beating heart built from your two names. A plain background works best for photos.</p>
+  <details>
+    <summary>♪ Music settings</summary>
+    <div class="mset">
+      <label>Style
+        <select id="mMode"><option value="chimes">Soft chimes (random notes)</option><option value="melody">My own melody (type the notes)</option><option value="song">My own song (audio file)</option><option value="off">No music</option></select></label>
+      <label id="mMel">Your melody<input id="mNotes" value="E4 G4 A4 B4 A4 G4 E4 D4" autocomplete="off"><span class="hint">Note names separated by spaces, like C4 E4 G4 or F#3. Use - for a rest.</span></label>
+      <label id="mSong">Your song<input id="mFile" type="file" accept="audio/*"><span class="hint" id="mSH">MP3, M4A or WAV from this device. It loops softly under the letter.</span></label>
+      <label id="mTempo">Tempo<input id="mBpm" type="range" min="40" max="140" value="72"></label>
+      <label>Volume<input id="mVol" type="range" min="0" max="100" value="55"></label>
+      <label class="chk"><input id="mBeat" type="checkbox" checked>Soft heartbeat sound</label>
+      <button id="mTry" type="button">▶ Preview music</button>
+    </div>
+  </details>
+  <button id="go">Begin the surprise ♥</button>
+</div></main>
+<div id="cap" class="mid"><span id="ct"></span><small id="cs"></small></div>
+<div id="count"></div>
+<div id="hud"><button id="bRe">↻ Replay</button><button id="bMu">♪ Sound on</button><button id="bEd">✎ Edit</button></div>
+<script>
+const $=id=>document.getElementById(id),cv=$('c'),ctx=cv.getContext('2d'),cap=$('cap'),count=$('count'),hud=$('hud');
+const RAMP=' .:-~=+*%#@',SC=[261.6,293.7,329.6,392,440,523.3,587.3,659.3],REVEAL=7;
+const STARS=[],FL=[],RIP=[],mouse={x:-999,y:-999};
+let W,H,dpr,CH,CW,FONT,cols,rows,cells,img,her,you,since,L=[],T=0,run=false,start=0,lastT=0,lastBeat=-1,nextN=0,ac,master,muted=false,endT=0;
+for(let i=0;i<160;i++)STARS.push({x:Math.random(),y:Math.random(),v:.004+Math.random()*.01,p:Math.random()*6,c:'.+·*'[i%4]});
+
+/* ---------- photo ---------- */
+let pending=null;const HINT=$('hint').textContent;
+let pvImg=null,spot={x:.5,y:.4};
+// the window of the photo that will be shown: centred on her face, zoomed by the slider
+function crop(){
+  const iw=img.width,ih=img.height,z=+$('zm').value,ar=innerWidth*.96/(innerHeight*.94),sh=ih/z,sw=Math.min(iw,sh*ar);
+  return{sw,sh,sx:Math.max(0,Math.min(iw-sw,spot.x*iw-sw/2)),sy:Math.max(0,Math.min(ih-sh,spot.y*ih-sh*.4))};
+}
+function drawPv(){
+  const pv=$('pv'),x=pv.getContext('2d'),c=crop(),s=pv.height/img.height;
+  x.drawImage(pvImg,0,0);x.fillStyle='rgba(0,0,0,.55)';
+  x.beginPath();x.rect(0,0,pv.width,pv.height);x.rect(c.sx*s,c.sy*s,c.sw*s,c.sh*s);x.fill('evenodd');
+  x.strokeStyle='#ff4d8d';x.lineWidth=2;x.strokeRect(c.sx*s,c.sy*s,c.sw*s,c.sh*s);
+}
+$('zm').oninput=()=>{if(pvImg)drawPv()};
+$('pv').onclick=e=>{const b=e.target.getBoundingClientRect();spot={x:(e.clientX-b.left)/b.width,y:(e.clientY-b.top)/b.height};if(pvImg)drawPv()};
+// Shrinks in halving steps so big phone photos don't turn into noise
+function shrink(src,tw,th){
+  let c=src,cw=src.naturalWidth||src.width,ch=src.naturalHeight||src.height;
+  while(cw>tw*2||ch>th*2){
+    cw=cw>tw*2?Math.ceil(cw/2):cw;ch=ch>th*2?Math.ceil(ch/2):ch;
+    const n=document.createElement('canvas');n.width=cw;n.height=ch;n.getContext('2d').drawImage(c,0,0,cw,ch);c=n;
+  }
+  const o=document.createElement('canvas');o.width=tw;o.height=th;const x=o.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,tw,th);return o;
+}
+function loadFile(f){
+  if(!f)return;
+  const hint=t=>{$('hint').textContent=t};
+  hint('Reading photo…');
+  pending=(async()=>{
+    let src;
+    try{src=await createImageBitmap(f,{imageOrientation:'from-image'})}
+    catch(e){src=await new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onload=()=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=r.result};r.readAsDataURL(f)})}
+    const sw=src.naturalWidth||src.width,sh=src.naturalHeight||src.height,k=Math.min(1,1600/Math.max(sw,sh));
+    img=shrink(src,Math.max(1,Math.round(sw*k)),Math.max(1,Math.round(sh*k)));
+    if(src.close)src.close();
+    const pv=$('pv'),ph=200,pw=Math.round(ph*img.width/img.height);
+    pv.width=pw;pv.height=ph;pvImg=shrink(img,pw,ph);spot={x:.5,y:.4};$('zm').value=img.width/img.height<.8?2:img.width/img.height<1.2?1.4:1;drawPv();
+    pv.style.display='block';$('rm').style.display='block';hint('Photo ready ✓ Tap her face in the preview, then use the zoom slider to frame her.');
+  })().catch(()=>{img=null;$('pv').style.display=$('rm').style.display='none';hint('Couldn’t read that photo. Try a JPG or PNG.')});
+}
+$('rm').onclick=()=>{img=null;$('photo').value='';$('pv').style.display=$('rm').style.display='none';$('hint').textContent=HINT};
+$('photo').onchange=e=>loadFile(e.target.files[0]);
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();loadFile(e.dataTransfer.files[0])});
+
+/* ---------- audio (soft pentatonic plucks + heartbeat) ---------- */
+let BUD=45000,ema=.016,lastAdj=0;const AU={buf:null,src:null,on:false};let step=0,nextAt=0,rev;
+const vol=()=>muted?0:$('mVol').value/100*.6;
+function startCtx(){
+  if(!ac){try{
+    ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.connect(ac.destination);
+    rev=ac.createConvolver();const n=Math.floor(ac.sampleRate*2.4),b=ac.createBuffer(2,n,ac.sampleRate);
+    for(let c=0;c<2;c++){const a=b.getChannelData(c);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,3)}
+    rev.buffer=b;const wet=ac.createGain();wet.gain.value=.45;rev.connect(wet);wet.connect(master);
+  }catch(e){ac=null}}
+  if(ac){ac.resume();master.gain.value=vol()}
+}
+function audioStart(){
+  startCtx();if(!ac)return;
+  audioStop();AU.on=true;step=0;nextAt=ac.currentTime+.8;
+  if($('mMode').value==='song'&&AU.buf){AU.src=ac.createBufferSource();AU.src.buffer=AU.buf;AU.src.loop=true;AU.src.connect(master);AU.src.start()}
+}
+function audioStop(){AU.on=false;if(AU.src){try{AU.src.stop()}catch(e){}AU.src=null}}
+// soft music-box pluck with a little reverb
+function pluck(f,at,d,v){
+  const g=ac.createGain(),g2=ac.createGain(),o=ac.createOscillator(),o2=ac.createOscillator();
+  o.type='sine';o2.type='triangle';o.frequency.value=f;o2.frequency.value=f*2;g2.gain.value=.18;
+  g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v,at+.012);g.gain.exponentialRampToValueAtTime(.0001,at+d);
+  o.connect(g);o2.connect(g2);g2.connect(g);g.connect(master);g.connect(rev);
+  o.start(at);o2.start(at);o.stop(at+d+.05);o2.stop(at+d+.05);
+}
+// very quiet, slow lub-dub
+function thump(){
+  if(!ac||muted||!$('mBeat').checked)return;
+  [[0,70,.16],[.22,60,.09]].forEach(([dt,f,v])=>{
+    const t=ac.currentTime+dt,o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.06);g.gain.exponentialRampToValueAtTime(.0001,t+.5);
+    o.connect(g);g.connect(master);o.start(t);o.stop(t+.55);
+  });
+}
+function chime(){if(ac&&AU.on&&!muted&&['chimes','melody'].includes($('mMode').value))pluck(SC[(Math.random()*SC.length)|0]*2,ac.currentTime,2,.16)}
+function nf(n){
+  const m=/^([A-Ga-g])([#b]?)(-?\d)$/.exec(n);if(!m)return 0;
+  const s={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1].toUpperCase()]+(m[2]==='#'?1:m[2]==='b'?-1:0);
+  return 440*Math.pow(2,(s+12*(+m[3]+1)-69)/12);
+}
+function music(){
+  if(!ac||!AU.on||muted)return;
+  const mode=$('mMode').value,spb=60/$('mBpm').value;
+  if(mode!=='chimes'&&mode!=='melody')return;
+  if(nextAt<ac.currentTime)nextAt=ac.currentTime+.05;
+  while(nextAt<ac.currentTime+.3){
+    if(mode==='melody'){const ns=$('mNotes').value.split(/\s+/).filter(Boolean),f=ns.length?nf(ns[step++%ns.length]):0;if(f)pluck(f,nextAt,spb*3.2,.32);nextAt+=spb}
+    else{pluck(SC[(Math.random()*SC.length)|0],nextAt,3,.3);nextAt+=spb*(.8+Math.random()*1.4)}
+  }
+}
+function syncM(){
+  const m=$('mMode').value,d=(id,on)=>{$(id).style.display=on?'grid':'none'};
+  d('mMel',m==='melody');d('mSong',m==='song');d('mTempo',m==='chimes'||m==='melody');
+}
+$('mMode').onchange=()=>{syncM();if(AU.on)audioStart()};
+$('mVol').oninput=()=>{if(master)master.gain.value=vol()};
+$('mFile').onchange=async e=>{
+  const f=e.target.files[0],sh=$('mSH');if(!f)return;
+  startCtx();if(!ac)return;sh.textContent='Reading song…';
+  try{AU.buf=await ac.decodeAudioData(await f.arrayBuffer());sh.textContent='Song ready ✓';if(AU.on)audioStart()}
+  catch(err){AU.buf=null;sh.textContent='Couldn’t read that file. Try an MP3 or M4A.'}
+};
+$('mTry').onclick=()=>{
+  if(AU.on){audioStop();$('mTry').textContent='▶ Preview music'}
+  else{audioStart();$('mTry').textContent='■ Stop preview'}
+};
+syncM();setInterval(music,100);
+
+/* ---------- grid: photo (or heart) -> characters ---------- */
+function size(){
+  dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+  cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
+  if(img){const c=crop(),k=Math.min(W*.96/c.sw,H*.94/c.sh);CH=Math.max(3.5,Math.sqrt(c.sw*k*c.sh*k/(.6*BUD)))} // size characters by how much of the screen the photo covers
+  else{CH=Math.max(8,Math.min(15,Math.round(Math.min(W,H*1.2)/62)));while(W*H/(.6*CH*CH)>26000)CH++}
+  FONT=`bold ${CH}px ui-monospace,Menlo,Consolas,monospace`;ctx.font=FONT;
+  CW=ctx.measureText('M').width;cols=Math.floor(W/CW);rows=Math.floor(H/CH);
+}
+function drawHeart(x){
+  const R=Math.min(W,H)*.026,cx=cols/2,cy=rows*.52;
+  x.beginPath();
+  for(let a=0;a<=90;a++){
+    const t=a/90*Math.PI*2,hx=16*Math.sin(t)**3,hy=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t),u=cx+hx*R/CW,v=cy-hy*R/CH;
+    a?x.lineTo(u,v):x.moveTo(u,v);
+  }
+  const g=x.createRadialGradient(cx-5,cy-8,1,cx,cy,17*R/CH);g.addColorStop(0,'#ffe3ec');g.addColorStop(1,'#ff3d7f');
+  x.fillStyle=g;x.fill();
+}
+function build(){
+  const g=document.createElement('canvas');g.width=cols;g.height=rows;
+  const x=g.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';
+  const N=cols*rows,bg=new Uint8Array(N),lum=new Float32Array(N),delay=new Float32Array(N),chs=new Array(N),B=new Map();
+  let w=0,h=0,ox=0,oy=0,vig=false,lo=0,sp=1,en=null,fx=.5,fy=.4;
+  if(img){
+    const c=crop(),sc=document.createElement('canvas');sc.width=Math.round(c.sw);sc.height=Math.round(c.sh);
+    sc.getContext('2d').drawImage(img,c.sx,c.sy,c.sw,c.sh,0,0,sc.width,sc.height); // zoomed window on her face
+    fx=(spot.x*img.width-c.sx)/c.sw;fy=(spot.y*img.height-c.sy)/c.sh;
+    const k=Math.min(W*.96/sc.width,H*.94/sc.height);
+    w=Math.max(1,Math.round(sc.width*k/CW));h=Math.max(1,Math.round(sc.height*k/CH));
+    ox=Math.round((cols-w)/2);oy=Math.round((rows-h)/2);x.drawImage(shrink(sc,w,h),ox,oy);
+  }else drawHeart(x);
+  const d=x.getImageData(0,0,cols,rows).data;
+  for(let s=0;s<N;s++)if(d[s*4+3]<40)bg[s]=1;
+  if(img){ // remove a plain backdrop by flooding in from the photo's edge
+    const x0=ox,x1=ox+w-1,y0=oy,y1=oy+h-1,sd=[],mid=a=>a.sort((u,v)=>u-v)[a.length>>1],fl=new Uint8Array(N);
+    for(let i=x0;i<=x1;i++)sd.push(y0*cols+i,y1*cols+i);
+    for(let j=y0;j<=y1;j++)sd.push(j*cols+x0,j*cols+x1);
+    const op=sd.filter(s=>d[s*4+3]>200),n=op.length,R=n?mid(op.map(s=>d[s*4])):0,G=n?mid(op.map(s=>d[s*4+1])):0,Bl=n?mid(op.map(s=>d[s*4+2])):0,q=[];
+    const near=s=>n&&Math.abs(d[s*4]-R)+Math.abs(d[s*4+1]-G)+Math.abs(d[s*4+2]-Bl)<60;
+    const plain=n>0&&sd.filter(near).length>.75*sd.length; // only trust the flood when the backdrop is one plain colour
+    if(plain)for(const s of sd)if(!bg[s]&&!fl[s]&&near(s)){fl[s]=1;q.push(s)}
+    for(let a=0;a<q.length;a++){
+      const s=q[a],i=s%cols,j=(s/cols)|0;
+      for(const t of [i>0&&s-1,i<cols-1&&s+1,j>0&&s-cols,j<rows-1&&s+cols])if(t!==false&&!bg[t]&&!fl[t]&&near(t)){fl[t]=1;q.push(t)}
+    }
+    // if the flood ate most of the photo it leaked into her: keep the photo whole
+    const leak=q.length>=.8*w*h;
+    if(!leak)for(const s of q)bg[s]=1;
+    let ab=0;for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++)if(bg[j*cols+i])ab++;
+    vig=leak||ab<.08*w*h; // busy backdrop: fade towards the centre instead
+    // auto-levels so dark, bright or flat photos use the full character range
+    const hist=new Uint32Array(256);let cnt=0,c=0,u=0;
+    for(let s=0;s<N;s++)if(!bg[s]){hist[Math.round(.299*d[s*4]+.587*d[s*4+1]+.114*d[s*4+2])]++;cnt++}
+    while(u<255&&(c+=hist[u])<cnt*.03)u++;
+    lo=u/255;c=0;u=255;
+    while(u>0&&(c+=hist[u])<cnt*.02)u--;
+    sp=Math.max(.2,u/255-lo);
+    // lift shadows, then add local contrast so dark skin and hair keep their features
+    en=new Float32Array(N);const rd=Math.max(4,Math.round(w/20));
+    const bs=new Float32Array(N),sa=new Float64Array((cols+1)*(rows+1));
+    for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+      const s=j*cols+i,v=bg[s]?0:Math.pow(Math.max(0,Math.min(1,((.299*d[s*4]+.587*d[s*4+1]+.114*d[s*4+2])/255-lo)/sp)),.5);
+      bs[s]=v;sa[(j+1)*(cols+1)+i+1]=v+sa[j*(cols+1)+i+1]+sa[(j+1)*(cols+1)+i]-sa[j*(cols+1)+i];
+    }
+    for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+      const ia=Math.max(0,i-rd),ib=Math.min(cols,i+rd+1),ja=Math.max(0,j-rd),jb=Math.min(rows,j+rd+1),s=j*cols+i,
+        m=(sa[jb*(cols+1)+ib]-sa[ja*(cols+1)+ib]-sa[jb*(cols+1)+ia]+sa[ja*(cols+1)+ia])/((ib-ia)*(jb-ja));
+      en[s]=bg[s]?0:.14+.86*Math.max(0,Math.min(1,bs[s]+1.1*(bs[s]-m)));
+    }
+  }
+  const pat=`${her}♥${you}♥`.toUpperCase().replace(/\s+/g,''),cx=cols/2,cy=rows*.45;let k=0;
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+    const s=j*cols+i,p=s*4;if(bg[s])continue;
+    let l=(.299*d[p]+.587*d[p+1]+.114*d[p+2])/255;const raw=l;
+    if(img){
+      l=en[s];
+      const ex=vig?(i+.5-ox-w*fx)/(w*.6):(i+.5-ox-w/2)/(w/2),ey=vig?(j+.5-oy-h*fy)/(h*.5):(j+.5-oy-h/2)/(h/2),e=vig?Math.hypot(ex,ey):Math.pow(ex**4+ey**4,.25),t=Math.min(1,Math.max(0,(e-(vig?.6:.86))/(vig?.5:.16)));
+      l*=1-t*t*(3-2*t);
+    }else l=Math.min(1,Math.max(0,(l-.5)*1.3+.5)*1.4+.1);
+    if(l<.06)continue;
+    lum[s]=l;
+    chs[s]=img?RAMP[Math.min(RAMP.length-1,(l*RAMP.length)|0)]:pat[k++%pat.length];
+    delay[s]=Math.hypot((i-cx)/cols*2,(j-cy)/rows*2)*1.7+Math.random()*.9;
+    const f=img?Math.max(1,Math.min(4,l/Math.max(.05,raw))):1.1+.35*(1-l),lift=img?25+100*l:0,qv=v=>Math.round(Math.min(255,v*f+lift)/255*11)*23,key=`rgb(${qv(d[p])},${qv(d[p+1])},${qv(d[p+2])})`;
+    (B.get(key)||B.set(key,[]).get(key)).push(s);
+  }
+  cells={lum,chs,delay,B};
+}
+
+/* ---------- timeline of words ---------- */
+function buildLines(letter){
+  L=[{t:.8,e:3.4,s:`${her},`},{t:3.4,e:REVEAL-.4,s:'I made something for you.'}];
+  let t=REVEAL+4.8;
+  letter.forEach(s=>{L.push({t,s});t+=s.length*.045+2.8});
+  L.push({t,s:`Happy Anniversary, ${her} ♥`,fin:1});$('cs').textContent='— '+you;
+  endT=t+5;
+}
+function caption(){
+  let i=L.length-1;while(i>0&&L[i].t>T)i--;
+  const l=L[i],n=L[i+1];let o=0,txt='';
+  if(T>=l.t){
+    const e=l.e??(n?n.t:1e9);
+    txt=l.s.slice(0,Math.floor((T-l.t)*24));
+    o=Math.max(0,Math.min(1,(e-T)/.7,(T-l.t)/.4+.3));
+  }
+  if(cap._t!==txt){$('ct').textContent=txt;cap._t=txt}
+  $('cs').style.opacity=l.fin&&T-l.t>l.s.length/24+.8?1:0;
+  const c=(T<REVEAL?'mid':'low')+(l.fin?' fin':'');if(cap.className!==c)cap.className=c;
+  cap.style.opacity=o;
+  hud.classList.toggle('on',T>endT);
+}
+function counter(){
+  if(!since||T<REVEAL+3){count.style.opacity=0;return}
+  const s=Math.floor((Date.now()-since)/1e3),p=v=>String(v).padStart(2,'0');
+  const txt=`${Math.floor(s/86400)} days ${p(Math.floor(s/3600)%24)}h ${p(Math.floor(s/60)%60)}m ${p(s%60)}s of loving you ♥`;
+  if(count._t!==txt){count.textContent=txt;count._t=txt}
+  count.style.opacity=1;
+}
+
+/* ---------- drawing ---------- */
+function stars(){
+  ctx.fillStyle='#ffd6e4';
+  for(const s of STARS){ctx.globalAlpha=.15+.35*(.5+.5*Math.sin(T*1.5+s.p));ctx.fillText(s.c,s.x*W,(((s.y-T*s.v)%1)+1)%1*H)}
+}
+function portrait(t){
+  const P=1.9,ph=(t%P)/P,beat=Math.exp(-((ph*10)**2))+.5*Math.exp(-(((ph-.17)*10)**2)),bi=Math.floor(t/P);
+  if(bi!==lastBeat&&t>3.5){lastBeat=bi;RIP.push({x:W/2,y:H/2,t:T,k:.22});thump()}
+  while(RIP.length&&T-RIP[0].t>4)RIP.shift();
+  const rr=RIP.map(r=>({x:r.x,y:r.y,R:(T-r.t)*320,a:Math.exp(-(T-r.t)*.9)*(r.k??1)}));
+  const sc=1+(img?.004:.01)*beat;
+  ctx.setTransform(dpr*sc,0,0,dpr*sc,dpr*W/2*(1-sc),dpr*H/2*(1-sc));
+  const br=Math.sin(T*1.3),{lum,chs,delay,B}=cells;
+  for(const [color,list] of B){
+    ctx.fillStyle=color;
+    for(const s of list){
+      const age=t-delay[s];if(age<0)continue;
+      const i=s%cols,j=(s/cols)|0;let a=lum[s],ch=chs[s],x=i*CW+CW/2,y=j*CH+CH/2+br*.9*(j/rows);
+      if(age<.8){ch=RAMP[(Math.random()*RAMP.length)|0];a*=.5+age*.4}
+      for(let q=0;q<rr.length;q++){
+        const r=rr[q],dx=x-r.x,dy=y-r.y,dist=Math.sqrt(dx*dx+dy*dy)||1,u=(dist-r.R)/60;
+        if(u>-3&&u<3){const wv=Math.exp(-u*u)*r.a;x+=dx/dist*wv*13;y+=dy/dist*wv*13;a+=wv*.5}
+      }
+      const mx=x-mouse.x,my=y-mouse.y;
+      if(mx>-130&&mx<130&&my>-130&&my<130){const md=Math.sqrt(mx*mx+my*my);if(md<130){const k=1-md/130;a+=k*.45;x+=mx/(md||1)*k*8;y+=my/(md||1)*k*8}}
+      a*=.92+.08*Math.sin(T*2.2+x*.06+y*.05);
+      if(a<.05)continue;
+      ctx.globalAlpha=Math.min(1,a);ctx.fillText(ch,x,y);
+    }
+  }
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+function floaters(dt){
+  if(T>REVEAL+2&&FL.length<36&&Math.random()<dt*5)FL.push({x:Math.random()*W,y:H+20,v:25+Math.random()*45,s:10+Math.random()*16,p:Math.random()*6,c:Math.random()<.5?'#ff4d8d':'#ff9fc0'});
+  for(let k=FL.length-1;k>=0;k--){
+    const h=FL[k];h.y-=h.v*dt;
+    if(h.y<-30){FL.splice(k,1);continue}
+    ctx.globalAlpha=Math.min(1,h.y/H*1.6)*.8;ctx.fillStyle=h.c;ctx.font=`${h.s}px sans-serif`;ctx.fillText('♥',h.x+Math.sin(T+h.p)*14,h.y);
+  }
+  ctx.font=FONT;
+}
+function frame(now){
+  requestAnimationFrame(frame);
+  if(!run)return;
+  const raw=(now-lastT)/1000,dt=Math.min(.05,raw);lastT=now;T=(now-start)/1000;ema=ema*.92+Math.min(.2,raw)*.08;
+  if(img&&T>REVEAL+3&&ema>.032&&BUD>12000&&now-lastAdj>3000){BUD=Math.floor(BUD*.65);lastAdj=now;ema=.016;size();build()} // slow device: use slightly fewer characters
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=1;ctx.fillStyle='#07050a';ctx.fillRect(0,0,W,H);
+  ctx.font=FONT;ctx.textAlign='center';ctx.textBaseline='middle';
+  stars();
+  if(T>REVEAL)portrait(T-REVEAL);
+  floaters(dt);caption();counter();music();
+}
+
+/* ---------- controls ---------- */
+function restart(){start=performance.now();T=0;RIP.length=0;FL.length=0;lastBeat=-1;hud.classList.remove('on');audioStart()}
+$('go').onclick=async()=>{
+  startCtx();if(pending)await pending;
+  her=$('her').value.trim()||'My love';you=$('you').value.trim()||'Yours';
+  const d=$('since').value;since=d?new Date(d+'T00:00:00').getTime():0;if(isNaN(since)||since>Date.now())since=0;
+  const letter=$('letter').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  buildLines(letter);size();build();$('mTry').textContent='▶ Preview music';
+  $('setup').style.display='none';cv.style.opacity=1;run=true;restart();
+};
+$('bRe').onclick=restart;
+$('bMu').onclick=()=>{muted=!muted;if(master)master.gain.value=vol();$('bMu').textContent=muted?'♪ Sound off':'♪ Sound on'};
+$('bEd').onclick=()=>{run=false;$('setup').style.display='flex';cv.style.opacity=0;cap.style.opacity=0;count.style.opacity=0;hud.classList.remove('on');audioStop()};
+addEventListener('keydown',e=>{if(!run||e.target.matches('input,textarea'))return;if(e.key==='r'||e.key==='R')restart();if(e.key==='m'||e.key==='M')$('bMu').click()});
+cv.addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY});
+cv.addEventListener('pointerleave',()=>{mouse.x=mouse.y=-999});
+cv.addEventListener('pointerdown',e=>{mouse.x=e.clientX;mouse.y=e.clientY;RIP.push({x:e.clientX,y:e.clientY,t:T});chime()});
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(run){size();build()}},150)});
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
